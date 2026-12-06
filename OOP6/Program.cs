@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace OOP4;
+namespace OOP6;
 
 sealed class Program
 {

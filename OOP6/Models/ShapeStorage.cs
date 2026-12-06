@@ -1,11 +1,12 @@
 ﻿using Avalonia;
-using Avalonia.Styling;
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 
-namespace OOP4.Models;
+namespace OOP6.Models;
 
 public class ShapeStorage
 {
@@ -43,20 +44,8 @@ public class ShapeStorage
 
 	public void MoveSelected(int dx, int dy, Size area)
 	{
-		var selected = SelectedItems.ToArray();
-		if (selected.Length == 0)
-			return;
-
-		var left = selected.Min(shape => shape.Bounds.Left);
-		var top = selected.Min(shape => shape.Bounds.Top);
-		var right = selected.Max(shape => shape.Bounds.Right);
-		var bottom = selected.Max(shape => shape.Bounds.Bottom);
-
-		dx = (int)Math.Clamp(dx, area.Width - left, Math.Max(-left, area.Width - right));
-		dy = (int)Math.Clamp(dy, -top, Math.Max(-top, area.Height - bottom));
-
-		foreach (var shape in selected)
-			shape.Move(dx, dy, area);
+		foreach (var shape in SelectedItems)
+			shape.Move(dx, dy, area	);
 	}
 	public void ResizeSelected(int dWidth, int dHeight, Size area)
 	{

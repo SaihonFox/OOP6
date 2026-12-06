@@ -2,9 +2,9 @@
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using OOP4.ViewModels;
+using OOP6.ViewModels;
 
-namespace OOP4;
+namespace OOP6;
 
 /// <summary>
 /// Given a view model, returns the corresponding view if possible.

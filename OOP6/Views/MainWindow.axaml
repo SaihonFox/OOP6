@@ -1,18 +1,18 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:OOP4.ViewModels"
-        xmlns:view="using:OOP4.Views"
-        xmlns:model="using:OOP4.Models"
+        xmlns:vm="using:OOP6.ViewModels"
+        xmlns:view="using:OOP6.Views"
+        xmlns:model="using:OOP6.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
         MinWidth="600" MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        x:Class="OOP4.Views.MainWindow"
+        x:Class="OOP6.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         KeyDown="Window_KeyDown"
         Icon="/Assets/avalonia-logo.ico"
-        Title="OOP4">
+        Title="OOP6">
 
     <Design.DataContext>
         <vm:MainViewModel />
@@ -33,6 +33,12 @@
                             <Setter Property="FontSize" Value="18" />
                         </Style>
                     </StackPanel.Styles>
+
+                    <Button Content="Сохранить" Command="{CompiledBinding SaveCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    <Button Content="Загрузить" Command="{CompiledBinding LoadCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+
+                    <Separator Margin="0,5" HorizontalAlignment="Stretch" />
+
                     <RadioButton Content="Выбор" GroupName="ChooseShape"
                                  IsChecked="{CompiledBinding IsChoose, Mode=OneWay}"
                                  Command="{CompiledBinding ChooseToolCommand}" CommandParameter="choose" />
@@ -63,10 +69,13 @@
                                  Color="{CompiledBinding DefaultColorBorder, Mode=TwoWay}"
                                  HorizontalAlignment="Stretch" />
                 </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalAlignment="Bottom">
+                    
                 <StackPanel Grid.Row="1" Orientation="Vertical" VerticalAlignment="Bottom">
                     <TextBlock Text="{CompiledBinding SelectedItemPos}" />
                     <TextBlock Text="{CompiledBinding SelectedItemSize}" />
                 </StackPanel>
+                </ScrollViewer>
             </Grid>
         </Border>
 

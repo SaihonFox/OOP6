@@ -1,22 +1,31 @@
 ﻿using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using OOP4.Models;
-using OOP4.Models.Shapes;
-using OOP4.Views;
+
+using Newtonsoft.Json;
+
+using OOP6.Models;
+using OOP6.Models.Shapes;
+using OOP6.Views;
 
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
 
-namespace OOP4.ViewModels;
+namespace OOP6.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
 	private readonly ShapeStorage _storage = new ShapeStorage();
+
+	MainWindow View = default!;
 
 	public IReadOnlyList<Shape> Items => _storage.Items;
 	public IReadOnlyList<Shape> SelectedItems => _storage.SelectedItems;
@@ -26,7 +35,7 @@ public partial class MainViewModel : ViewModelBase
 	public string SelectedItemsText => $"{SelectedItemsCount}/{ItemsCount}";
 	public string SelectedItemPos => SelectedItemsCount == 1 ? $"X: {SelectedItems[0].X} Y: {SelectedItems[0].Y}" : "";
 	public string SelectedItemSize => SelectedItemsCount == 1 ? $"Width: {SelectedItems[0].Width} Height: {SelectedItems[0].Height}" : "";
-
+	
 
 	public MainViewModel()
 	{
@@ -35,6 +44,8 @@ public partial class MainViewModel : ViewModelBase
 			Update();
 		};
 	}
+
+	public void SetView(MainWindow view) => View = view;
 	
 	[RelayCommand]
 	void ClearCanvas()
@@ -55,6 +66,52 @@ public partial class MainViewModel : ViewModelBase
 	void ToggleSelection(Shape shape)
 	{
 		shape.IsSelected = !shape.IsSelected;
+		Update();
+	}
+
+	[ObservableProperty]
+	private string commands = "";
+
+	[RelayCommand]
+	async Task Save()
+	{
+		var saveFile = await View.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { DefaultExtension = "json", SuggestedFileName = "shapes.json", SuggestedFileType = FilePickerFileTypes.Json, FileTypeChoices = [FilePickerFileTypes.Json] });
+		if (saveFile == null)
+			return;
+
+		using var sw = new StreamWriter(await saveFile.OpenWriteAsync());
+		await sw.WriteLineAsync(JsonConvert.SerializeObject((IEnumerable<Shape>)[.._storage.Items], Formatting.Indented));
+	}
+
+	[RelayCommand]
+	async Task Load()
+	{
+		List<Shape> shapes = [];
+
+		var openFile = await View.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false, SuggestedFileName = "shapes.json", SuggestedFileType = FilePickerFileTypes.Json, FileTypeFilter = [FilePickerFileTypes.Json] });
+		Commands = "Open file: ";
+		if (openFile.Count == 0)
+			return;
+		Commands += $"{openFile.Count}\n";
+		try
+		{
+			using var sr = new StreamReader(await openFile[0].OpenReadAsync());
+			string line = await sr.ReadToEndAsync();
+			shapes = [..JsonConvert.DeserializeObject<IEnumerable<Shape>>(line)!.Select(s => {
+				return (Shape)(s.Type switch {
+					ShapeType.Circle => new CircleShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
+					ShapeType.Ellipse => new EllipseShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
+					ShapeType.Square => new SquareShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
+					ShapeType.Rectangle => new RectangleShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
+					_ => throw new NotImplementedException()
+				});
+			})];
+		} catch(Exception e) {
+			Commands += $"Error: {e.GetType().FullName} - {e}";
+		}
+
+		foreach (var shape in shapes)
+			_storage.Add(shape);
 		Update();
 	}
 

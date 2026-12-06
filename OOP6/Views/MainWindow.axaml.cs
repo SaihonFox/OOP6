@@ -1,9 +1,9 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Input;
 
-using OOP4.ViewModels;
+using OOP6.ViewModels;
 
-namespace OOP4.Views;
+namespace OOP6.Views;
 
 public partial class MainWindow : Window
 {
@@ -13,6 +13,8 @@ public partial class MainWindow : Window
 	{
 		InitializeComponent();
 
+		Loaded += (_, e) => ViewModel.SetView(this);
+		
 		Opened += (_, _) =>
 		{
 			Canvas.Focus();

@@ -3,11 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 
-using OOP4.ViewModels;
+using OOP6.ViewModels;
 
 using System;
 
-namespace OOP4.Views;
+namespace OOP6.Views;
 
 public class MyCanvas : Control
 {

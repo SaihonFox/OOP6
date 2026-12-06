@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-	<RootNamespace>OOP4</RootNamespace>
+	<RootNamespace>OOP6</RootNamespace>
 	<OutputType>WinExe</OutputType>
 	<TargetFramework>net11.0</TargetFramework>
 	<Nullable>enable</Nullable>
@@ -13,15 +13,16 @@
   </ItemGroup>
 
   <ItemGroup>
-	<PackageReference Include="Avalonia" Version="12.2.0" />
-	<PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.0" />
-	<PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
-	<PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.0" />
-	<PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+	<PackageReference Include="Avalonia" Version="12.2.1" />
+	<PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.1" />
+	<PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+	<PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.1" />
+	<PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
 	<PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
 	  <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
 	  <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
 	</PackageReference>
 	<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+	<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 </Project>

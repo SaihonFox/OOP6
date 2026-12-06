@@ -1,0 +1,8 @@
+﻿namespace OOP6.Models;
+
+public enum ShapeType
+{
+	Circle, Ellipse,
+	Square, Rectangle,
+	Line
+}

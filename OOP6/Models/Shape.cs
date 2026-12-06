@@ -73,14 +73,14 @@ public abstract partial class Shape(int x, int y, int width = 40, int height = 4
 		{
 			var parts = field.Split('=', 2);
 			if (parts.Length != 2 || parts[0] != name)
-				throw new FormatException($"Ожидалось поле {name}.");
+				throw new FormatException();
 
 			return parts[1];
 		}
 
 		var values = data.Split(';');
 		if (values.Length != 6)
-			throw new FormatException("Неверная запись фигуры.");
+			throw new FormatException();
 
 		X = int.Parse(ReadValue(values[0], "x"), CultureInfo.InvariantCulture);
 		Y = int.Parse(ReadValue(values[1], "y"), CultureInfo.InvariantCulture);

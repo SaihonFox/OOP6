@@ -2,7 +2,7 @@
 
 public interface ISaveLoad
 {
-	void Load();
+	void Load(string data);
 
 	string Save();
 }

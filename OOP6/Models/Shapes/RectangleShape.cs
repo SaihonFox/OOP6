@@ -17,14 +17,4 @@ public class RectangleShape(int x, int y, int width = 60, int height = 40, IBrus
 	{
 		return Bounds.Contains(point);
 	}
-
-	public override void Load()
-	{
-		throw new System.NotImplementedException();
-	}
-
-	public override string Save()
-	{
-		throw new System.NotImplementedException();
-	}
 }

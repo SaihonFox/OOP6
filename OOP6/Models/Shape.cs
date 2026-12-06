@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
 using System;
+using System.Globalization;
 
 namespace OOP6.Models;
 
@@ -66,6 +67,28 @@ public abstract partial class Shape(int x, int y, int width = 40, int height = 4
 		Height = Math.Clamp(height, MinHeight, MaxHeight);
 	}
 
-	public abstract void Load();
-	public abstract string Save();
+	public virtual void Load(string data)
+	{
+		static string ReadValue(string field, string name)
+		{
+			var parts = field.Split('=', 2);
+			if (parts.Length != 2 || parts[0] != name)
+				throw new FormatException($"Ожидалось поле {name}.");
+
+			return parts[1];
+		}
+
+		var values = data.Split(';');
+		if (values.Length != 6)
+			throw new FormatException("Неверная запись фигуры.");
+
+		X = int.Parse(ReadValue(values[0], "x"), CultureInfo.InvariantCulture);
+		Y = int.Parse(ReadValue(values[1], "y"), CultureInfo.InvariantCulture);
+		Width = int.Parse(ReadValue(values[2], "width"), CultureInfo.InvariantCulture);
+		Height = int.Parse(ReadValue(values[3], "Height"), CultureInfo.InvariantCulture);
+		FillColor = SolidColorBrush.Parse(ReadValue(values[4], "FillColor"));
+		BorderColor = SolidColorBrush.Parse(ReadValue(values[5], "BorderColor"));
+	}
+
+	public virtual string Save() => FormattableString.Invariant($"{Type}|x={X};y={Y};width={Width};Height={Height};FillColor={FillColor};BorderColor={BorderColor}");
 }

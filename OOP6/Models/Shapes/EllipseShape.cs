@@ -17,14 +17,4 @@ public class EllipseShape(int x, int y, int width = 60, int height = 40, IBrush?
 	{
 		return Bounds.Contains(point);
 	}
-
-	public override void Load()
-	{
-		
-	}
-
-	public override string Save()
-	{
-		return "";
-	}
 }

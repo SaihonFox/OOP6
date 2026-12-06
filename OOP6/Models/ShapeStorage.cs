@@ -2,9 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace OOP6.Models;
 
@@ -51,6 +52,47 @@ public class ShapeStorage
 	{
 		foreach (var shape in SelectedItems)
 			shape.ResizeBy(dWidth, dHeight, area);
+	}
+
+	public async Task Save(TextWriter writer)
+	{
+		var lines = _items.Select(shape => shape.Save()).ToArray();
+		await writer.WriteLineAsync(lines.Length.ToString(CultureInfo.InvariantCulture));
+
+		foreach (var line in lines)
+			await writer.WriteLineAsync(line);
+	}
+
+	public async Task Load(TextReader reader, ShapeFactory factory)
+	{
+		List<Shape> shapes = [];
+		var line = await reader.ReadLineAsync();
+		int? count = null;
+		if (int.TryParse(line, NumberStyles.None, CultureInfo.InvariantCulture, out int savedCount))
+		{
+			count = savedCount;
+			line = await reader.ReadLineAsync();
+		}
+
+		while (line != null)
+		{
+			if (!string.IsNullOrWhiteSpace(line))
+			{
+				if (shapes.Count == count)
+					throw new FormatException("В файле больше фигур, чем указано в первой строке.");
+
+				shapes.Add(factory.Load(line));
+			}
+
+			line = await reader.ReadLineAsync();
+		}
+
+		if (count.HasValue && shapes.Count != count.Value)
+			throw new FormatException("В файле меньше фигур, чем указано в первой строке.");
+
+		_items.Clear();
+		_items.AddRange(shapes);
+		ListChanged?.Invoke();
 	}
 
 	public event Action? ListChanged;

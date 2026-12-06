@@ -6,8 +6,6 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Newtonsoft.Json;
-
 using OOP6.Models;
 using OOP6.Models.Shapes;
 using OOP6.Views;
@@ -15,8 +13,6 @@ using OOP6.Views;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 
 namespace OOP6.ViewModels;
@@ -24,6 +20,7 @@ namespace OOP6.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
 	private readonly ShapeStorage _storage = new ShapeStorage();
+	private readonly ShapeFactory _shapeFactory = new CanvasShapeFactory();
 
 	MainWindow View = default!;
 
@@ -69,50 +66,50 @@ public partial class MainViewModel : ViewModelBase
 		Update();
 	}
 
-	[ObservableProperty]
-	private string commands = "";
+
+	private static readonly FilePickerFileType OOPFileType = new("OOP") { Patterns = ["*.oop"] };
 
 	[RelayCommand]
 	async Task Save()
 	{
-		var saveFile = await View.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { DefaultExtension = "json", SuggestedFileName = "shapes.json", SuggestedFileType = FilePickerFileTypes.Json, FileTypeChoices = [FilePickerFileTypes.Json] });
-		if (saveFile == null)
-			return;
+		try
+		{
+			var saveFile = await View.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+			{
+				DefaultExtension = "oop",
+				SuggestedFileName = "shapes.oop",
+				SuggestedFileType = OOPFileType,
+				FileTypeChoices = [OOPFileType]
+			});
+			if (saveFile == null)
+				return;
 
-		using var sw = new StreamWriter(await saveFile.OpenWriteAsync());
-		await sw.WriteLineAsync(JsonConvert.SerializeObject((IEnumerable<Shape>)[.._storage.Items], Formatting.Indented));
+			await using var sw = new StreamWriter(await saveFile.OpenWriteAsync());
+			if (sw.BaseStream.CanSeek)
+				sw.BaseStream.SetLength(0);
+
+			await _storage.Save(sw);
+		}
+		catch {}
 	}
 
 	[RelayCommand]
 	async Task Load()
 	{
-		List<Shape> shapes = [];
-
-		var openFile = await View.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false, SuggestedFileName = "shapes.json", SuggestedFileType = FilePickerFileTypes.Json, FileTypeFilter = [FilePickerFileTypes.Json] });
-		Commands = "Open file: ";
-		if (openFile.Count == 0)
-			return;
-		Commands += $"{openFile.Count}\n";
 		try
 		{
-			using var sr = new StreamReader(await openFile[0].OpenReadAsync());
-			string line = await sr.ReadToEndAsync();
-			shapes = [..JsonConvert.DeserializeObject<IEnumerable<Shape>>(line)!.Select(s => {
-				return (Shape)(s.Type switch {
-					ShapeType.Circle => new CircleShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
-					ShapeType.Ellipse => new EllipseShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
-					ShapeType.Square => new SquareShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
-					ShapeType.Rectangle => new RectangleShape(s.X, s.Y, s.Width, s.Height, s.FillColor, s.BorderColor),
-					_ => throw new NotImplementedException()
-				});
-			})];
-		} catch(Exception e) {
-			Commands += $"Error: {e.GetType().FullName} - {e}";
-		}
+			var openFile = await View.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+			{
+				AllowMultiple = false,
+				FileTypeFilter = [OOPFileType]
+			});
+			if (openFile.Count == 0)
+				return;
 
-		foreach (var shape in shapes)
-			_storage.Add(shape);
-		Update();
+			using var sr = new StreamReader(await openFile[0].OpenReadAsync());
+			await _storage.Load(sr, _shapeFactory);
+		}
+		catch {}
 	}
 
 	void Update()

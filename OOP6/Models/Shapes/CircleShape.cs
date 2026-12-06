@@ -2,7 +2,6 @@
 using Avalonia.Media;
 
 using System;
-using System.Text.Json;
 
 namespace OOP6.Models.Shapes;
 
@@ -30,16 +29,4 @@ public class CircleShape(int x, int y, int width = 40, int height = 40, IBrush? 
 		int size = (int)Math.Clamp(Width + delta, MinWidth, Math.Max(MinWidth, Math.Min(area.Width - X, area.Height - Y)));
 		Width = Height = Math.Clamp(size, MinWidth, MaxWidth);
 	}
-
-	public override void Load()
-	{
-		
-	}
-
-	public override string Save()
-	{
-		return JsonSerializer.Serialize<object>(null!);
-	}
-
-
 }

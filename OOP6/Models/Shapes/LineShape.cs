@@ -28,14 +28,4 @@ public class LineShape(int x, int y, int width = 60, IBrush? borderColor = null)
 		int size = (int)Math.Clamp(Width + delta, MinWidth, Math.Max(20, area.Width - X));
 		Width = Math.Clamp(size, MinWidth, MaxWidth);
 	}
-
-	public override void Load()
-	{
-		throw new NotImplementedException();
-	}
-
-	public override string Save()
-	{
-		throw new NotImplementedException();
-	}
 }

@@ -30,8 +30,20 @@ public partial class MainViewModel : ViewModelBase
 	public int SelectedItemsCount => _storage.SelectedCount;
 
 	public string SelectedItemsText => $"{SelectedItemsCount}/{ItemsCount}";
-	public string SelectedItemPos => SelectedItemsCount == 1 ? $"X: {SelectedItems[0].X} Y: {SelectedItems[0].Y}" : "";
-	public string SelectedItemSize => SelectedItemsCount == 1 ? $"Width: {SelectedItems[0].Width} Height: {SelectedItems[0].Height}" : "";
+	private Shape? SelectedItem => SelectedItemsCount == 1 ? SelectedItems[0] : null;
+	// Для группы выводим координаты и размер общей рамки.
+	public string SelectedItemPos => SelectedItem switch
+	{
+		GroupShape group => $"X: {group.Bounds.X} Y: {group.Bounds.Y}",
+		Shape shape => $"X: {shape.X} Y: {shape.Y}",
+		_ => ""
+	};
+	public string SelectedItemSize => SelectedItem switch
+	{
+		GroupShape group => $"Width: {group.Bounds.Width} Height: {group.Bounds.Height}",
+		Shape shape => $"Width: {shape.Width} Height: {shape.Height}",
+		_ => ""
+	};
 	
 
 	public MainViewModel()
@@ -66,6 +78,44 @@ public partial class MainViewModel : ViewModelBase
 		Update();
 	}
 
+	[RelayCommand]
+	void GroupSelected()
+	{
+		var selected = SelectedItems;
+		if (selected.Count < 2)
+			return;
+
+		List<Shape> shapes = [..Items];
+		// Выбранные фигуры уходят с верхнего уровня и становятся детьми группы.
+		shapes.RemoveAll(shape => shape.IsSelected);
+		shapes.Add(new GroupShape(selected) { IsSelected = true });
+		_storage.ReplaceAll(shapes);
+	}
+
+	[RelayCommand]
+	void UngroupSelected()
+	{
+		List<Shape> shapes = [..Items];
+		bool changed = false;
+		// Идём с конца, чтобы раскрыть только выбранные группы исходного списка.
+		for (int i = shapes.Count - 1; i >= 0; i--)
+		{
+			if (shapes[i] is not GroupShape { IsSelected: true } group)
+				continue;
+
+			foreach (var shape in group.Children)
+				shape.IsSelected = true;
+
+			// На место группы вставляем её непосредственных детей. Подгруппы остаются целыми.
+			shapes.RemoveAt(i);
+			shapes.InsertRange(i, group.Children);
+			changed = true;
+		}
+
+		if (changed)
+			_storage.ReplaceAll(shapes);
+	}
+
 
 	private static readonly FilePickerFileType OOPFileType = new("OOP") { Patterns = ["*.oop"] };
 
@@ -85,6 +135,7 @@ public partial class MainViewModel : ViewModelBase
 				return;
 
 			await using var sw = new StreamWriter(await saveFile.OpenWriteAsync());
+			// При записи поверх старого файла убираем его остаток, если новый рисунок короче.
 			if (sw.BaseStream.CanSeek)
 				sw.BaseStream.SetLength(0);
 
@@ -107,9 +158,10 @@ public partial class MainViewModel : ViewModelBase
 				return;
 
 			using var sr = new StreamReader(await openFile[0].OpenReadAsync());
+			// Хранилище заменит текущий рисунок после успешного чтения файла.
 			await _storage.Load(sr, _shapeFactory);
 		}
-		catch {}
+		catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or OverflowException) {}
 	}
 
 	void Update()
@@ -155,12 +207,12 @@ public partial class MainViewModel : ViewModelBase
 	[RelayCommand]
 	void ChangeColorSelected(string color)
 	{
+		var colors = color.Split(";");
+		var fill = SolidColorBrush.Parse(colors[0]);
+		var border = SolidColorBrush.Parse(colors[1]);
+		// Для выбранной группы SetColors передаст обе кисти всем её детям.
 		foreach (var shape in _storage.SelectedItems)
-		{
-			var colors = color.Split(";");
-			shape.FillColor = SolidColorBrush.Parse(colors[0]);
-			shape.BorderColor = SolidColorBrush.Parse(colors[1]);
-		}
+			shape.SetColors(fill, border);
 		Update();
 	}
 

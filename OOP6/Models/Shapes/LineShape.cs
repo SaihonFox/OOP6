@@ -17,9 +17,16 @@ public class LineShape(int x, int y, int width = 60, IBrush? borderColor = null)
 		DrawSelection(context);
 	}
 
-	public override bool HitTestBounds(Point point)
+	public override bool HitTest(Point point)
 	{
 		return Bounds.Contains(point);
+	}
+
+	public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
+	{
+		// У горизонтального отрезка обе команды меняют длину. Высота остаётся прежней.
+		int width = Width + (widthDelta == 0 ? heightDelta : widthDelta);
+		return width >= MinWidth && width <= MaxWidth && width <= area.Width - X;
 	}
 
 	public override void ResizeBy(int widthDelta, int heightDelta, Size area)

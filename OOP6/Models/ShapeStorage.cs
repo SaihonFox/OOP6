@@ -54,19 +54,35 @@ public class ShapeStorage
 			shape.ResizeBy(dWidth, dHeight, area);
 	}
 
+	public void ReplaceAll(IReadOnlyList<Shape> shapes)
+	{
+		// Снимаем копию до Clear, потому что переданный список может ссылаться на Items.
+		var items = shapes.ToArray();
+		_items.Clear();
+		_items.AddRange(items);
+		ListChanged?.Invoke();
+	}
+
 	public async Task Save(TextWriter writer)
 	{
-		var lines = _items.Select(shape => shape.Save()).ToArray();
-		await writer.WriteLineAsync(lines.Length.ToString(CultureInfo.InvariantCulture));
+		// Собираем весь рисунок до записи в поток, чтобы во время await его не изменил интерфейс.
+		using var content = new StringWriter(CultureInfo.InvariantCulture) { NewLine = writer.NewLine };
+		// В заголовке считаются только объекты верхнего уровня.
+		content.WriteLine(Count);
 
-		foreach (var line in lines)
-			await writer.WriteLineAsync(line);
+		// Номера начинаются заново в каждом файле и идут в порядке записи групп.
+		int groupNumber = 0;
+		foreach (var shape in _items)
+			shape.Save(content, ref groupNumber);
+
+		await writer.WriteAsync(content.ToString());
 	}
 
 	public async Task Load(TextReader reader, ShapeFactory factory)
 	{
 		List<Shape> shapes = [];
 		var line = await reader.ReadLineAsync();
+		// В старых файлах первой строкой могла быть сразу запись фигуры.
 		int? count = null;
 		if (int.TryParse(line, NumberStyles.None, CultureInfo.InvariantCulture, out int savedCount))
 		{
@@ -79,20 +95,21 @@ public class ShapeStorage
 			if (!string.IsNullOrWhiteSpace(line))
 			{
 				if (shapes.Count == count)
-					throw new FormatException("В файле больше фигур, чем указано в первой строке.");
+					throw new FormatException();
 
-				shapes.Add(factory.Load(line));
+				// Для группы фабрика дочитает весь блок, поэтому здесь она считается одним объектом.
+				shapes.Add(await factory.Load(line, reader));
 			}
 
 			line = await reader.ReadLineAsync();
 		}
 
+		// Проверка в конце ловит случай, когда файл закончился раньше указанного количества объектов.
 		if (count.HasValue && shapes.Count != count.Value)
-			throw new FormatException("В файле меньше фигур, чем указано в первой строке.");
+			throw new FormatException();
 
-		_items.Clear();
-		_items.AddRange(shapes);
-		ListChanged?.Invoke();
+		// Заменяем рисунок только после чтения всего файла.
+		ReplaceAll(shapes);
 	}
 
 	public event Action? ListChanged;

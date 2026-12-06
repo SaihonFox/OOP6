@@ -15,12 +15,19 @@ public class CircleShape(int x, int y, int width = 40, int height = 40, IBrush? 
 		DrawSelection(context);
 	}
 
-	public override bool HitTestBounds(Point point)
+	public override bool HitTest(Point point)
 	{	
 		var r = Width / 2;
 		var dx = point.X - (X + r);
 		var dy = point.Y - (Y + r);
 		return dx * dx + dy * dy <= r * r;
+	}
+
+	public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
+	{
+		// После изменения обе стороны должны стать равны size.
+		int size = Width + (widthDelta == 0 ? heightDelta : widthDelta);
+		return base.CanResizeBy(size - Width, size - Height, area);
 	}
 
 	public override void ResizeBy(int widthDelta, int heightDelta, Size area)

@@ -4,5 +4,5 @@ public enum ShapeType
 {
 	Circle, Ellipse,
 	Square, Rectangle,
-	Line
+	Line, Group
 }

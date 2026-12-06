@@ -13,7 +13,7 @@ public class EllipseShape(int x, int y, int width = 60, int height = 40, IBrush?
 		DrawSelection(context);
 	}
 
-	public override bool HitTestBounds(Point point)
+	public override bool HitTest(Point point)
 	{
 		return Bounds.Contains(point);
 	}

@@ -39,6 +39,11 @@
 
                     <Separator Margin="0,5" HorizontalAlignment="Stretch" />
 
+                    <Button Content="Сгруппировать" Command="{CompiledBinding GroupSelectedCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    <Button Content="Разгруппировать" Command="{CompiledBinding UngroupSelectedCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+
+                    <Separator Margin="0,5" HorizontalAlignment="Stretch" />
+
                     <RadioButton Content="Выбор" GroupName="ChooseShape"
                                  IsChecked="{CompiledBinding IsChoose, Mode=OneWay}"
                                  Command="{CompiledBinding ChooseToolCommand}" CommandParameter="choose" />

@@ -39,7 +39,7 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 		if (!IsSelected)
 			return;
 		
-		var pen = new Pen(BorderColor, 1.5, DashStyle.Dash);
+		var pen = new Pen(Brushes.Black, 1.5, DashStyle.Dash);
 		context.DrawRectangle(null, pen, Bounds.Inflate(3));
 	}
 

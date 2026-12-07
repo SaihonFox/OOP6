@@ -55,14 +55,12 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 		Y += dy;
 	}
 
-	// Для обычной фигуры меняются две кисти, группа переопределяет этот метод для своих детей.
 	public virtual void SetColors(IBrush fill, IBrush border)
 	{
 		FillColor = fill;
 		BorderColor = border;
 	}
 
-	// Предварительная проверка для группы. Она проверяет запрошенный размер до изменения полей.
 	public virtual bool CanResizeBy(int widthDelta, int heightDelta, Size area)
 	{
 		int width = Width + widthDelta;

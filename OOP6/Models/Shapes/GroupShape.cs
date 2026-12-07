@@ -10,16 +10,13 @@ using System.Threading.Tasks;
 
 namespace OOP6.Models.Shapes;
 
-// Composite. У группы тот же базовый тип, что и у отдельной фигуры.
 public class GroupShape : Shape
 {
-	// В списке могут быть обычные фигуры и другие группы.
 	private readonly List<Shape> _children;
 
 	public GroupShape(IEnumerable<Shape> children) : base(0, 0)
 	{
 		_children = [..children];
-		// После группировки рамка выделения рисуется вокруг всей группы.
 		foreach (var shape in _children)
 			shape.IsSelected = false;
 	}
@@ -28,21 +25,19 @@ public class GroupShape : Shape
 	public override ShapeType Type => ShapeType.Group;
 
 	// Рамка вычисляется по текущим границам детей и обновляется после их перемещения или изменения размера.
-	public override Rect Bounds => GetBounds(shape => shape.Bounds);
-
-	// При движении запас для клика по отрезку не считается частью фигуры.
-	internal override Rect MovementBounds => GetBounds(shape => shape.MovementBounds);
-
-	Rect GetBounds(Func<Shape, Rect> getBounds)
+	public override Rect Bounds
 	{
-		if (_children.Count == 0)
-			return default;
+		get
+		{
+			if (_children.Count == 0)
+				return default;
 
-		var bounds = getBounds(_children[0]);
-		for (int i = 1; i < _children.Count; i++)
-			bounds = bounds.Union(getBounds(_children[i]));
+			var bounds = _children[0].Bounds;
+			for (int i = 1; i < _children.Count; i++)
+				bounds = bounds.Union(_children[i].Bounds);
 
-		return bounds;
+			return bounds;
+		}
 	}
 
 	public override void Draw(DrawingContext context)
@@ -53,13 +48,9 @@ public class GroupShape : Shape
 		DrawSelection(context);
 	}
 
-	// Щелчок внутри общей рамки, включая промежутки между фигурами, выбирает группу.
-	public override bool HitTest(Point point) => Bounds.Contains(point);
-
 	public override void Move(int dx, int dy, Size area)
 	{
-		// Ограничиваем каждую ось отдельно, чтобы группа могла скользить вдоль края.
-		var bounds = MovementBounds;
+		var bounds = Bounds;
 		int x = (int)Math.Clamp(bounds.X + dx, 0, Math.Max(0, area.Width - bounds.Width));
 		int y = (int)Math.Clamp(bounds.Y + dy, 0, Math.Max(0, area.Height - bounds.Height));
 

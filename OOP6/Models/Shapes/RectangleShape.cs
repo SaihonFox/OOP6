@@ -1,5 +1,4 @@
-﻿using Avalonia;
-using Avalonia.Media;
+﻿using Avalonia.Media;
 
 namespace OOP6.Models.Shapes;
 
@@ -11,10 +10,5 @@ public class RectangleShape(int x, int y, int width = 60, int height = 40, IBrus
 	{
 		context.DrawRectangle(FillColor, new Pen(BorderColor), Bounds);
 		DrawSelection(context);
-	}
-
-	public override bool HitTest(Point point)
-	{
-		return Bounds.Contains(point);
 	}
 }

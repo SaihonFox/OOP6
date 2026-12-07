@@ -31,7 +31,7 @@ public partial class MainViewModel : ViewModelBase
 
 	public string SelectedItemsText => $"{SelectedItemsCount}/{ItemsCount}";
 	private Shape? SelectedItem => SelectedItemsCount == 1 ? SelectedItems[0] : null;
-	// Для группы выводим координаты и размер общей рамки.
+
 	public string SelectedItemPos => SelectedItem switch
 	{
 		GroupShape group => $"X: {group.Bounds.X} Y: {group.Bounds.Y}",

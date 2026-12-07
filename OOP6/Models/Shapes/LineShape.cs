@@ -9,7 +9,7 @@ public class LineShape(int x, int y, int width = 60, IBrush? borderColor = null)
 {
 	public override ShapeType Type => ShapeType.Line;
 
-	public override Rect Bounds => new Rect(X - 5, Y - 5, Math.Clamp(Width + 10, MinWidth, MaxWidth), Math.Clamp(Height + 10, 1, MaxHeight));
+	public override Rect Bounds => new Rect(X, Y, Width, Height);
 
 	public override void Draw(DrawingContext context)
 	{
@@ -17,14 +17,19 @@ public class LineShape(int x, int y, int width = 60, IBrush? borderColor = null)
 		DrawSelection(context);
 	}
 
-	public override bool HitTest(Point point)
+	protected override void DrawSelection(DrawingContext context)
 	{
-		return Bounds.Contains(point);
+		if (!IsSelected)
+			return;
+
+		var pen = new Pen(Brushes.Black, 1.5, DashStyle.Dash);
+		context.DrawRectangle(null, pen, Bounds.Inflate(5));
 	}
+
+	public override bool HitTest(Point point) => Bounds.Inflate(5).Contains(point);
 
 	public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
 	{
-		// У горизонтального отрезка обе команды меняют длину. Высота остаётся прежней.
 		int width = Width + (widthDelta == 0 ? heightDelta : widthDelta);
 		return width >= MinWidth && width <= MaxWidth && width <= area.Width - X;
 	}

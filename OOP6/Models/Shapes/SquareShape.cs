@@ -15,14 +15,8 @@ public class SquareShape(int x, int y, int width = 40, int height = 40, IBrush? 
 		DrawSelection(context);
 	}
 
-	public override bool HitTest(Point point)
-	{
-		return Bounds.Contains(point);
-	}
-
 	public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
 	{
-		// Для квадрата проверяем одну и ту же новую сторону по ширине и высоте холста.
 		int size = Width + (widthDelta == 0 ? heightDelta : widthDelta);
 		return base.CanResizeBy(size - Width, size - Height, area);
 	}

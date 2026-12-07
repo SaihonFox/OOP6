@@ -30,11 +30,9 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 
 	public virtual Rect Bounds => new Rect(X, Y, Math.Clamp(Width, MinWidth, MaxWidth), Math.Clamp(Height, MinHeight, MaxHeight));
 
-	internal virtual Rect MovementBounds => new Rect(X, Y, Width, Height);
-
 	public abstract void Draw(DrawingContext context);
 
-	protected void DrawSelection(DrawingContext context)
+	protected virtual void DrawSelection(DrawingContext context)
 	{
 		if (!IsSelected)
 			return;
@@ -43,7 +41,7 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 		context.DrawRectangle(null, pen, Bounds.Inflate(3));
 	}
 
-	public abstract bool HitTest(Point point);
+	public virtual bool HitTest(Point point) => Bounds.Contains(point);
 
 	public virtual void Move(int dx, int dy, Size area)
 	{
@@ -82,33 +80,27 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 		Height = Math.Clamp(height, MinHeight, MaxHeight);
 	}
 
-	// Обычная фигура целиком помещается в одну строку.
 	public virtual Task Load(string data, TextReader reader, ShapeFactory factory)
 	{
-		static string ReadValue(string field, string name)
+		static string ReadValue(string field)
 		{
-			var parts = field.Split('=', 2);
-			if (parts.Length != 2 || parts[0] != name)
-				throw new FormatException();
-
+			var parts = field.Split('=');
 			return parts[1];
 		}
 
-		// В строке ожидаются шесть последовательных полей key=value.
 		var values = data.Split(';');
 		if (values.Length != 6)
 			throw new FormatException();
 
-		X = int.Parse(ReadValue(values[0], "x"), CultureInfo.InvariantCulture);
-		Y = int.Parse(ReadValue(values[1], "y"), CultureInfo.InvariantCulture);
-		Width = int.Parse(ReadValue(values[2], "width"), CultureInfo.InvariantCulture);
-		Height = int.Parse(ReadValue(values[3], "Height"), CultureInfo.InvariantCulture);
-		FillColor = SolidColorBrush.Parse(ReadValue(values[4], "FillColor"));
-		BorderColor = SolidColorBrush.Parse(ReadValue(values[5], "BorderColor"));
+		X = int.Parse(ReadValue(values[0]), CultureInfo.InvariantCulture); // x
+		Y = int.Parse(ReadValue(values[1]), CultureInfo.InvariantCulture); // y
+		Width = int.Parse(ReadValue(values[2]), CultureInfo.InvariantCulture); // width
+		Height = int.Parse(ReadValue(values[3]), CultureInfo.InvariantCulture); // height
+		FillColor = SolidColorBrush.Parse(ReadValue(values[4])); // FillColor
+		BorderColor = SolidColorBrush.Parse(ReadValue(values[5])); // BorderColor
 		return Task.CompletedTask;
 	}
 
-	// Invariant сохраняет числа в одном формате при разных настройках системы.
 	public virtual void Save(TextWriter writer, ref int groupNumber) =>
-		writer.WriteLine(FormattableString.Invariant($"{Type}|x={X};y={Y};width={Width};Height={Height};FillColor={FillColor};BorderColor={BorderColor}"));
+		writer.WriteLine($"{Type}|x={X};y={Y};width={Width};height={Height};FillColor={FillColor};BorderColor={BorderColor}");
 }

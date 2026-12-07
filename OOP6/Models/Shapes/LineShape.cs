@@ -28,11 +28,11 @@ public class LineShape(int x, int y, int width = 60, IBrush? borderColor = null)
 
 	public override bool HitTest(Point point) => Bounds.Inflate(5).Contains(point);
 
-	public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
+	/*public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
 	{
 		int width = Width + (widthDelta == 0 ? heightDelta : widthDelta);
 		return width >= MinWidth && width <= MaxWidth && width <= area.Width - X;
-	}
+	}*/
 
 	public override void ResizeBy(int widthDelta, int heightDelta, Size area)
 	{

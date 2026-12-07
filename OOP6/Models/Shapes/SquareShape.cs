@@ -15,11 +15,11 @@ public class SquareShape(int x, int y, int width = 40, int height = 40, IBrush? 
 		DrawSelection(context);
 	}
 
-	public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
+	/*public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
 	{
 		int size = Width + (widthDelta == 0 ? heightDelta : widthDelta);
 		return base.CanResizeBy(size - Width, size - Height, area);
-	}
+	}*/
 
 	public override void ResizeBy(int widthDelta, int heightDelta, Size area)
 	{

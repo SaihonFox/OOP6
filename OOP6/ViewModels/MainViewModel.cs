@@ -81,12 +81,11 @@ public partial class MainViewModel : ViewModelBase
 	[RelayCommand]
 	void GroupSelected()
 	{
-		var selected = SelectedItems;
+		List<Shape> selected = [..SelectedItems];
 		if (selected.Count < 2)
 			return;
 
 		List<Shape> shapes = [..Items];
-		// Выбранные фигуры уходят с верхнего уровня и становятся детьми группы.
 		shapes.RemoveAll(shape => shape.IsSelected);
 		shapes.Add(new GroupShape(selected) { IsSelected = true });
 		_storage.ReplaceAll(shapes);
@@ -97,16 +96,14 @@ public partial class MainViewModel : ViewModelBase
 	{
 		List<Shape> shapes = [..Items];
 		bool changed = false;
-		// Идём с конца, чтобы раскрыть только выбранные группы исходного списка.
 		for (int i = shapes.Count - 1; i >= 0; i--)
 		{
-			if (shapes[i] is not GroupShape { IsSelected: true } group)
+			if (shapes[i] is not GroupShape group)
 				continue;
 
 			foreach (var shape in group.Children)
 				shape.IsSelected = true;
 
-			// На место группы вставляем её непосредственных детей. Подгруппы остаются целыми.
 			shapes.RemoveAt(i);
 			shapes.InsertRange(i, group.Children);
 			changed = true;
@@ -135,9 +132,6 @@ public partial class MainViewModel : ViewModelBase
 				return;
 
 			await using var sw = new StreamWriter(await saveFile.OpenWriteAsync());
-			// При записи поверх старого файла убираем его остаток, если новый рисунок короче.
-			if (sw.BaseStream.CanSeek)
-				sw.BaseStream.SetLength(0);
 
 			await _storage.Save(sw);
 		}
@@ -158,7 +152,6 @@ public partial class MainViewModel : ViewModelBase
 				return;
 
 			using var sr = new StreamReader(await openFile[0].OpenReadAsync());
-			// Хранилище заменит текущий рисунок после успешного чтения файла.
 			await _storage.Load(sr, _shapeFactory);
 		}
 		catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or OverflowException) {}

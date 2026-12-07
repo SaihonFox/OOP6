@@ -56,7 +56,6 @@ public class ShapeStorage
 
 	public void ReplaceAll(IReadOnlyList<Shape> shapes)
 	{
-		// Снимаем копию до Clear, потому что переданный список может ссылаться на Items.
 		var items = shapes.ToArray();
 		_items.Clear();
 		_items.AddRange(items);
@@ -82,33 +81,17 @@ public class ShapeStorage
 	{
 		List<Shape> shapes = [];
 		var line = await reader.ReadLineAsync();
-		// В старых файлах первой строкой могла быть сразу запись фигуры.
-		int? count = null;
-		if (int.TryParse(line, NumberStyles.None, CultureInfo.InvariantCulture, out int savedCount))
-		{
-			count = savedCount;
+		if (int.TryParse(line, NumberStyles.None, CultureInfo.InvariantCulture, out int count))
 			line = await reader.ReadLineAsync();
-		}
 
 		while (line != null)
 		{
 			if (!string.IsNullOrWhiteSpace(line))
-			{
-				if (shapes.Count == count)
-					throw new FormatException();
-
-				// Для группы фабрика дочитает весь блок, поэтому здесь она считается одним объектом.
 				shapes.Add(await factory.Load(line, reader));
-			}
 
 			line = await reader.ReadLineAsync();
 		}
 
-		// Проверка в конце ловит случай, когда файл закончился раньше указанного количества объектов.
-		if (count.HasValue && shapes.Count != count.Value)
-			throw new FormatException();
-
-		// Заменяем рисунок только после чтения всего файла.
 		ReplaceAll(shapes);
 	}
 

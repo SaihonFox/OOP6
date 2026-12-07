@@ -64,12 +64,9 @@ public class ShapeStorage
 
 	public async Task Save(TextWriter writer)
 	{
-		// Собираем весь рисунок до записи в поток, чтобы во время await его не изменил интерфейс.
 		using var content = new StringWriter(CultureInfo.InvariantCulture) { NewLine = writer.NewLine };
-		// В заголовке считаются только объекты верхнего уровня.
 		content.WriteLine(Count);
 
-		// Номера начинаются заново в каждом файле и идут в порядке записи групп.
 		int groupNumber = 0;
 		foreach (var shape in _items)
 			shape.Save(content, ref groupNumber);

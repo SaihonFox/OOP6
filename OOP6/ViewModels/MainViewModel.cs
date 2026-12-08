@@ -132,7 +132,6 @@ public partial class MainViewModel : ViewModelBase
 				return;
 
 			await using var sw = new StreamWriter(await saveFile.OpenWriteAsync());
-
 			await _storage.Save(sw);
 		}
 		catch {}

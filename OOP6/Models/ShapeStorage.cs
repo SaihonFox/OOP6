@@ -78,7 +78,7 @@ public class ShapeStorage
 	{
 		List<Shape> shapes = [];
 		var line = await reader.ReadLineAsync();
-		if (int.TryParse(line, NumberStyles.None, CultureInfo.InvariantCulture, out int count))
+		if (int.TryParse(line, out _))
 			line = await reader.ReadLineAsync();
 
 		while (line != null)

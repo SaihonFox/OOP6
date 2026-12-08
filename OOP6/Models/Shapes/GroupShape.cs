@@ -3,7 +3,6 @@ using Avalonia.Media;
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -24,7 +23,6 @@ public class GroupShape : Shape
 	public IReadOnlyList<Shape> Children => _children;
 	public override ShapeType Type => ShapeType.Group;
 
-	// Рамка вычисляется по текущим границам детей и обновляется после их перемещения или изменения размера.
 	public override Rect Bounds
 	{
 		get
@@ -59,7 +57,6 @@ public class GroupShape : Shape
 
 	public override void Offset(int dx, int dy)
 	{
-		// Если ребёнок тоже группа, его Offset передаст смещение ещё на уровень ниже.
 		foreach (var shape in _children)
 			shape.Offset(dx, dy);
 	}
@@ -67,7 +64,6 @@ public class GroupShape : Shape
 	public override void SetColors(IBrush fill, IBrush border)
 	{
 		base.SetColors(fill, border);
-		// Виртуальный вызов применит цвета и к фигурам внутри подгрупп.
 		foreach (var shape in _children)
 			shape.SetColors(fill, border);
 	}
@@ -77,18 +73,14 @@ public class GroupShape : Shape
 
 	public override void ResizeBy(int widthDelta, int heightDelta, Size area)
 	{
-		// Сначала проверяем всех детей, иначе размер мог бы измениться только у части фигур.
-		if (!CanResizeBy(widthDelta, heightDelta, area))
-			return;
-
-		foreach (var shape in _children)
-			shape.ResizeBy(widthDelta, heightDelta, area);
+		if (CanResizeBy(widthDelta, heightDelta, area))
+			foreach (var shape in _children)
+				shape.ResizeBy(widthDelta, heightDelta, area);
 	}
 
 	public override void Save(TextWriter writer, ref int groupNumber)
 	{
-		// Запоминаем свой номер, чтобы закрыть эту группу после записи всех вложенных блоков.
-		string number = (++groupNumber).ToString(CultureInfo.InvariantCulture);
+		string number = (++groupNumber).ToString();
 		writer.WriteLine($"Group {number}");
 
 		foreach (var shape in _children)
@@ -99,10 +91,9 @@ public class GroupShape : Shape
 
 	public override async Task Load(string data, TextReader reader, ShapeFactory factory)
 	{
-		if (!int.TryParse(data, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number == 0)
+		if (!int.TryParse(data, out int number) || number == 0)
 			throw new FormatException();
 
-		// Дети остаются во временном списке до закрывающей строки с номером этой группы.
 		var end = $"end Group {data}";
 		List<Shape> children = [];
 		while (await reader.ReadLineAsync() is { } line)
@@ -123,7 +114,6 @@ public class GroupShape : Shape
 				children.Add(await factory.Load(line, reader));
 		}
 
-		// Файл закончился до закрывающей строки.
 		throw new FormatException();
 	}
 }

@@ -105,11 +105,9 @@ public class GroupShape : Shape
 				return;
 			}
 
-			// Закрывающая строка с другим номером означает, что вложенность в файле нарушена.
 			if (line.StartsWith("end Group ", StringComparison.OrdinalIgnoreCase))
 				throw new FormatException();
 
-			// Если это подгруппа, фабрика прочитает её до собственной закрывающей строки.
 			if (!string.IsNullOrWhiteSpace(line))
 				children.Add(await factory.Load(line, reader));
 		}

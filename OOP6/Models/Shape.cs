@@ -89,12 +89,12 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 		if (values.Length != 6)
 			throw new FormatException();
 
-		X = int.Parse(ReadValue(values[0]), CultureInfo.InvariantCulture); // x
-		Y = int.Parse(ReadValue(values[1]), CultureInfo.InvariantCulture); // y
-		Width = int.Parse(ReadValue(values[2]), CultureInfo.InvariantCulture); // width
-		Height = int.Parse(ReadValue(values[3]), CultureInfo.InvariantCulture); // height
-		FillColor = SolidColorBrush.Parse(ReadValue(values[4])); // FillColor
-		BorderColor = SolidColorBrush.Parse(ReadValue(values[5])); // BorderColor
+		X = int.Parse(ReadValue(values[0]), CultureInfo.InvariantCulture);
+		Y = int.Parse(ReadValue(values[1]), CultureInfo.InvariantCulture);
+		Width = int.Parse(ReadValue(values[2]), CultureInfo.InvariantCulture);
+		Height = int.Parse(ReadValue(values[3]), CultureInfo.InvariantCulture);
+		FillColor = SolidColorBrush.Parse(ReadValue(values[4]));
+		BorderColor = SolidColorBrush.Parse(ReadValue(values[5]));
 	}
 
 	public virtual void Save(TextWriter writer, ref int groupNumber) =>

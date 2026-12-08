@@ -56,6 +56,7 @@ public class GroupShape : Shape
 
 	public override void Offset(int dx, int dy)
 	{
+		base.Offset(dx, dy);
 		foreach (var shape in _children)
 			shape.Offset(dx, dy);
 	}
@@ -90,14 +91,13 @@ public class GroupShape : Shape
 
 	public override void Load(string data, TextReader reader, ShapeFactory factory)
 	{
-		if (!int.TryParse(data, out int number) || number == 0)
+		if (!int.TryParse(data, out _))
 			throw new FormatException();
 
-		var end = $"end Group {data}";
 		List<Shape> children = [];
 		while (reader.ReadLine() is { } line)
 		{
-			if (line.Equals(end, StringComparison.OrdinalIgnoreCase))
+			if (line.Equals($"end Group {data}", StringComparison.OrdinalIgnoreCase))
 			{
 				_children.Clear();
 				_children.AddRange(children);

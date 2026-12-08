@@ -84,7 +84,7 @@ public class GroupShape : Shape
 
 		foreach (var shape in _children)
 			shape.Save(writer, ref groupNumber);
-
+		
 		writer.WriteLine($"end Group {number}");
 	}
 

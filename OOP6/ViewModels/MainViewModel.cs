@@ -202,7 +202,6 @@ public partial class MainViewModel : ViewModelBase
 		var colors = color.Split(";");
 		var fill = SolidColorBrush.Parse(colors[0]);
 		var border = SolidColorBrush.Parse(colors[1]);
-		// Для выбранной группы SetColors передаст обе кисти всем её детям.
 		foreach (var shape in _storage.SelectedItems)
 			shape.SetColors(fill, border);
 		Update();

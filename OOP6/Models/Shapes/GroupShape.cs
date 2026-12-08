@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace OOP6.Models.Shapes;
 
@@ -89,14 +88,14 @@ public class GroupShape : Shape
 		writer.WriteLine($"end Group {number}");
 	}
 
-	public override async Task Load(string data, TextReader reader, ShapeFactory factory)
+	public override void Load(string data, TextReader reader, ShapeFactory factory)
 	{
 		if (!int.TryParse(data, out int number) || number == 0)
 			throw new FormatException();
 
 		var end = $"end Group {data}";
 		List<Shape> children = [];
-		while (await reader.ReadLineAsync() is { } line)
+		while (reader.ReadLine() is { } line)
 		{
 			if (line.Equals(end, StringComparison.OrdinalIgnoreCase))
 			{
@@ -109,7 +108,7 @@ public class GroupShape : Shape
 				throw new FormatException();
 
 			if (!string.IsNullOrWhiteSpace(line))
-				children.Add(await factory.Load(line, reader));
+				children.Add(factory.Load(line, reader));
 		}
 
 		throw new FormatException();

@@ -25,6 +25,6 @@ public class CircleShape(int x, int y, int width = 40, int height = 40, IBrush? 
 	{
 		int delta = widthDelta == 0 ? heightDelta : widthDelta;
 		int size = (int)Math.Clamp(Width + delta, MinWidth, Math.Max(MinWidth, Math.Min(area.Width - X, area.Height - Y)));
-		Width = Height = Math.Clamp(size, MinWidth, MaxWidth);
+		Width = Height = Math.Clamp(size, MinWidth, (int)area.Width);
 	}
 }

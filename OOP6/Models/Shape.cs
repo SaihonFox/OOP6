@@ -4,7 +4,6 @@ using Avalonia.Media;
 using System;
 using System.Globalization;
 using System.IO;
-using System.Threading.Tasks;
 
 namespace OOP6.Models;
 
@@ -65,20 +64,20 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 	{
 		int width = Width + widthDelta;
 		int height = Height + heightDelta;
-		return width >= MinWidth && width <= MaxWidth && width <= area.Width - X &&
-			height >= MinHeight && height <= MaxHeight && height <= area.Height - Y;
+		return width >= MinWidth && width <= area.Width && width <= area.Width - X &&
+			height >= MinHeight && height <= area.Height && height <= area.Height - Y;
 	}
 
 	public virtual void ResizeBy(int widthDelta, int heightDelta, Size area)
 	{
-		int width = (int)Math.Clamp(Width + widthDelta, MinWidth, Math.Min(MaxWidth, area.Width - X));
-		int height = (int)Math.Clamp(Height + heightDelta, MinHeight, Math.Min(MaxHeight, area.Height - Y));
+		int width = (int)Math.Clamp(Width + widthDelta, MinWidth, Math.Min(area.Width, area.Width - X));
+		int height = (int)Math.Clamp(Height + heightDelta, MinHeight, Math.Min(area.Height, area.Height - Y));
 
-		Width = Math.Clamp(width, MinWidth, MaxWidth);
-		Height = Math.Clamp(height, MinHeight, MaxHeight);
+		Width = Math.Clamp(width, MinWidth, (int)area.Width);
+		Height = Math.Clamp(height, MinHeight, (int)area.Height);
 	}
 
-	public virtual Task Load(string data, TextReader reader, ShapeFactory factory)
+	public virtual void Load(string data, TextReader reader, ShapeFactory factory)
 	{
 		static string ReadValue(string field)
 		{
@@ -96,7 +95,6 @@ public abstract class Shape(int x, int y, int width = 40, int height = 40, IBrus
 		Height = int.Parse(ReadValue(values[3]), CultureInfo.InvariantCulture); // height
 		FillColor = SolidColorBrush.Parse(ReadValue(values[4])); // FillColor
 		BorderColor = SolidColorBrush.Parse(ReadValue(values[5])); // BorderColor
-		return Task.CompletedTask;
 	}
 
 	public virtual void Save(TextWriter writer, ref int groupNumber) =>

@@ -31,13 +31,13 @@ public class LineShape(int x, int y, int width = 60, IBrush? borderColor = null)
 	public override bool CanResizeBy(int widthDelta, int heightDelta, Size area)
 	{
 		int width = Width + (widthDelta == 0 ? heightDelta : widthDelta);
-		return width >= MinWidth && width <= MaxWidth && width <= area.Width - X;
+		return width >= MinWidth && width <= area.Width && width <= area.Width - X;
 	}
 
 	public override void ResizeBy(int widthDelta, int heightDelta, Size area)
 	{
 		int delta = widthDelta == 0 ? heightDelta : widthDelta;
-		int size = (int)Math.Clamp(Width + delta, MinWidth, Math.Max(20, area.Width - X));
-		Width = Math.Clamp(size, MinWidth, MaxWidth);
+		int size = (int)Math.Clamp(Width + delta, MinWidth, Math.Min(area.Width, area.Width - X));
+		Width = Math.Clamp(size, MinWidth, (int)area.Width);
 	}
 }

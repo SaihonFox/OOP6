@@ -74,19 +74,19 @@ public class ShapeStorage
 		await writer.WriteAsync(content.ToString());
 	}
 
-	public async Task Load(TextReader reader, ShapeFactory factory)
+	public void Load(TextReader reader, ShapeFactory factory)
 	{
 		List<Shape> shapes = [];
-		var line = await reader.ReadLineAsync();
+		var line = reader.ReadLine();
 		if (int.TryParse(line, out _))
-			line = await reader.ReadLineAsync();
+			line = reader.ReadLine();
 
 		while (line != null)
 		{
 			if (!string.IsNullOrWhiteSpace(line))
-				shapes.Add(await factory.Load(line, reader));
+				shapes.Add(factory.Load(line, reader));
 
-			line = await reader.ReadLineAsync();
+			line = reader.ReadLine();
 		}
 
 		ReplaceAll(shapes);
